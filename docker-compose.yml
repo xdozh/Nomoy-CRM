@@ -1,0 +1,35 @@
+# Nomoy CRM, self-hosted behind a Cloudflare Tunnel.
+#   1. cp .env.example .env   and fill it in (incl. TUNNEL_TOKEN, CRON_SECRET)
+#   2. docker compose up -d --build
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+        NEXT_PUBLIC_CARD_DOMAIN: ${NEXT_PUBLIC_CARD_DOMAIN}
+        NEXT_PUBLIC_CARD_SUBDOMAINS: ${NEXT_PUBLIC_CARD_SUBDOMAINS}
+    env_file: .env
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  # Checks everyone's Gmail every 15 minutes.
+  cron:
+    image: curlimages/curl:latest
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      CRON_SECRET: ${CRON_SECRET}
+    entrypoint: ["/bin/sh", "-c", "while true; do sleep 900; curl -fsS -H \"Authorization: Bearer $$CRON_SECRET\" http://app:3000/api/cron/gmail || true; done"]
+
+  # Publishes the app on app.nomoy.co and *.nomoy.co. The routes are set in the Cloudflare dashboard.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on: [app]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}

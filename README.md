@@ -2,7 +2,7 @@
 
 A phone-first CRM for the people you meet. Scan a business card, and Nomoy reads it, saves the contact, tags the event you're at and tracks every follow-up. Built for a small team, installable on iPhone and Android, and it works on desktop too.
 
-**Stack:** Next.js 16 (PWA) · Supabase (Postgres, Auth, Storage) · Claude (card reading) · Gmail API · Vercel
+**Stack:** Next.js 16 (PWA) · Supabase (Postgres, Auth, Storage) · Claude (card reading) · Gmail API · Docker + Cloudflare Tunnel
 
 ## Features
 
@@ -27,14 +27,22 @@ A phone-first CRM for the people you meet. Scan a business card, and Nomoy reads
 3. **Auth → URL configuration**: Site URL `https://app.nomoy.co`.
 
 ### 2. Environment
-Copy `.env.example` to `.env.local` (and to Vercel → Settings → Environment Variables) and fill it in.
+Copy `.env.example` to `.env` and fill it in.
 
-### 3. Vercel
-Import the GitHub repo and add the env vars. Domains:
-- `app.nomoy.co` → the app
-- `*.nomoy.co` (wildcard) → same project, so that `shourya.nomoy.co` serves your card. A wildcard on Vercel needs the domain's nameservers pointed to Vercel. Until then, cards work at `app.nomoy.co/c/shourya`. Leave `NEXT_PUBLIC_CARD_SUBDOMAINS` unset until the wildcard is live.
+### 3. Run it behind a Cloudflare Tunnel
+On any always-on machine with Docker (a small VPS, an office PC, a NAS):
+```bash
+docker compose up -d --build
+```
+This runs three containers: **app** (Nomoy on port 3000), **cron** (checks Gmail every 15 min) and **cloudflared** (the tunnel).
 
-The Gmail cron (`vercel.json`) runs every 15 minutes and needs `CRON_SECRET`.
+In Cloudflare: **Zero Trust → Networks → Tunnels → Create tunnel** (type Cloudflared). Copy its token into `TUNNEL_TOKEN`. Then add these public hostnames:
+| Hostname | Service |
+|---|---|
+| `app.nomoy.co` | `http://app:3000` |
+| `*.nomoy.co` | `http://app:3000` |
+
+The `*` route makes `shourya.nomoy.co` serve your card. Cloudflare creates the DNS records; for the wildcard, add a CNAME `*` → `<tunnel-id>.cfargotunnel.com` (proxied) if it isn't created automatically. Your existing records (www, mail, and so on) take priority over the wildcard. To update after a code change, run `git pull && docker compose up -d --build`.
 
 ### 4. Gmail (optional)
 Google Cloud Console → APIs → enable **Gmail API** → OAuth consent screen (**Internal** if you're on Google Workspace, so no Google review is needed) → Credentials → OAuth client (Web) with the redirect URI `https://app.nomoy.co/api/gmail/callback`. Put the ID and secret in the env.

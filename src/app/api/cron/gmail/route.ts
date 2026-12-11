@@ -4,7 +4,7 @@ import { syncAccount } from "@/lib/gmail";
 
 export const maxDuration = 300;
 
-/** Called by Vercel Cron (see vercel.json). Protected by CRON_SECRET. */
+/** Called every 15 min by the cron container (docker-compose.yml). Protected by CRON_SECRET. */
 export async function GET(req: Request) {
   if (!process.env.CRON_SECRET || req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });

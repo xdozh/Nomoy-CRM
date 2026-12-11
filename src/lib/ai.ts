@@ -35,7 +35,7 @@ export type ImageInput = { data: string; mediaType: "image/jpeg" | "image/png" |
 
 export async function extractCard(images: ImageInput[]): Promise<CardFields> {
   // Local end-to-end tests only: skip the AI call and return a fixed card.
-  if (process.env.NOMOY_FAKE_AI === "1" && !process.env.VERCEL) return FAKE_CARD;
+  if (process.env.NOMOY_FAKE_AI === "1") return FAKE_CARD;
   const client = new Anthropic();
   const response = await client.messages.parse({
     model: MODEL,
