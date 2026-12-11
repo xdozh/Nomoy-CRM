@@ -25,7 +25,7 @@ services:
       CRON_SECRET: ${CRON_SECRET}
     entrypoint: ["/bin/sh", "-c", "while true; do sleep 900; curl -fsS -H \"Authorization: Bearer $$CRON_SECRET\" http://app:3000/api/cron/gmail || true; done"]
 
-  # Publishes the app on app.nomoy.co and *.nomoy.co. The routes are set in the Cloudflare dashboard.
+  # Publishes the app on crm.nomoy.co and *.nomoy.co. The routes are set in the Cloudflare dashboard.
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped

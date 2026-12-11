@@ -3,7 +3,7 @@
 > Status: **Plan only, nothing is built yet.**
 
 ## 0. Decisions so far
-- **Name / domain:** **Nomoy CRM**, on the company domain **nomoy.co**. The app lives at `app.nomoy.co` and digital cards at `<name>.nomoy.co`.
+- **Name / domain:** **Nomoy CRM**, on the company domain **nomoy.co**. The app lives at `crm.nomoy.co` and digital cards at `<name>.nomoy.co`.
 - **Users and roles:** starts with 3 people (Shourya + 2 teammates). Shourya is **Admin**: can invite or remove members by email, change roles, and manage settings and the company card branding. Other people are **Members**: full use of contacts, notes, tasks and their own card. Contacts are shared across the team, every contact has an owner, and notes and tasks show who wrote them. More people are added from Settings → Team → Invite.
 - **Supabase:** use the existing account and create a new project in it.
 - **Email:** on Google (Gmail / Google Workspace). We use the Gmail API with an **Internal** OAuth app, so Google's security review isn't needed. Each person connects their own mailbox.
