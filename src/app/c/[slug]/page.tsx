@@ -7,7 +7,7 @@ import { avatarUrl, getPublishedCard, logCardEvent } from "@/lib/cards";
 import { normalizeUrl, phoneDigits, initials } from "@/lib/utils";
 import { ExchangeForm } from "./exchange-form";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ src?: string }> };
 

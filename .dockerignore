@@ -1,7 +1,0 @@
-node_modules
-.next
-.git
-.env*
-!.env.example
-supabase/.db-password
-supabase/.temp

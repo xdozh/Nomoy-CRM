@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nomoy-crm",
+  "main": "cf-worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "account_id": "a8de27ce773d78dd02a5e34a7ad3b51e",
+  "routes": [
+    { "pattern": "crm.nomoy.co", "custom_domain": true },
+    { "pattern": "*.nomoy.co/*", "zone_name": "nomoy.co" }
+  ],
+  // Gmail check every 15 minutes (calls /api/cron/gmail inside the worker)
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true }
+}

@@ -2,7 +2,7 @@
 
 A phone-first CRM for the people you meet. Scan a business card, and Nomoy reads it, saves the contact, tags the event you're at and tracks every follow-up. Built for a small team, installable on iPhone and Android, and it works on desktop too.
 
-**Stack:** Next.js 16 (PWA) · Supabase (Postgres, Auth, Storage) · Claude (card reading) · Gmail API · Docker + Cloudflare Tunnel
+**Stack:** Next.js 16 (PWA) · Supabase (Postgres, Auth, Storage) · Claude (card reading) · Gmail API · Cloudflare Workers
 
 ## Features
 
@@ -26,23 +26,23 @@ A phone-first CRM for the people you meet. Scan a business card, and Nomoy reads
 2. **Auth → Providers → Email**: turn off "Allow new users to sign up".
 3. **Auth → URL configuration**: Site URL `https://crm.nomoy.co`.
 
-### 2. Environment
-Copy `.env.example` (or the prefilled `deploy.env`) to `.env` and fill it in.
+### 2. Deploy to Cloudflare Workers
+No server or tunnel needed: the app runs on Cloudflare Workers, and Supabase is the database, login and file storage.
 
-### 3. Run it behind a Cloudflare Tunnel
-On any always-on machine with Docker (a small VPS, an office PC, a NAS):
-```bash
-docker compose up -d --build
-```
-This runs three containers: **app** (Nomoy on port 3000), **cron** (checks Gmail every 15 min) and **cloudflared** (the tunnel).
-
-In Cloudflare: **Zero Trust → Networks → Tunnels → Create tunnel** (type Cloudflared). Copy its token into `TUNNEL_TOKEN`. Then add these public hostnames:
-| Hostname | Service |
-|---|---|
-| `crm.nomoy.co` | `http://app:3000` |
-| `*.nomoy.co` | `http://app:3000` |
-
-The `*` route makes `shourya.nomoy.co` serve your card. Cloudflare creates the DNS records; for the wildcard, add a CNAME `*` → `<tunnel-id>.cfargotunnel.com` (proxied) if it isn't created automatically. Your existing records (www, mail, and so on) take priority over the wildcard. To update after a code change, run `git pull && docker compose up -d --build`.
+1. Put the public settings in `deploy.env` (Supabase URL and anon key, `NEXT_PUBLIC_APP_URL=https://crm.nomoy.co`, `NEXT_PUBLIC_CARD_DOMAIN=nomoy.co`, `NEXT_PUBLIC_CARD_SUBDOMAINS=true`). They're built into the app.
+2. Set the secrets once:
+   ```bash
+   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+   npx wrangler secret put CRON_SECRET
+   npx wrangler secret put ANTHROPIC_API_KEY        # when you want AI card reading
+   npx wrangler secret put GOOGLE_CLIENT_ID         # Gmail sync (optional)
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   ```
+3. Deploy:
+   ```bash
+   set -a; . ./deploy.env; set +a; npm run cf:deploy
+   ```
+`wrangler.jsonc` attaches the custom domain `crm.nomoy.co` and the route `*.nomoy.co/*`, which serves digital cards like `shourya.nomoy.co`. For the card subdomains, add a proxied DNS record `*` (for example AAAA `100::`). Your existing records such as `app` and `www` keep working, because a specific record always beats the wildcard. A cron trigger checks Gmail every 15 minutes.
 
 ### 4. Gmail (optional)
 Google Cloud Console → APIs → enable **Gmail API** → OAuth consent screen (**Internal** if you're on Google Workspace, so no Google review is needed) → Credentials → OAuth client (Web) with the redirect URI `https://crm.nomoy.co/api/gmail/callback`. Put the ID and secret in the env.
