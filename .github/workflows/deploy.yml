@@ -1,0 +1,30 @@
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Public values only (built into the browser app). Secrets live in Cloudflare (wrangler secret).
+      NEXT_PUBLIC_SUPABASE_URL: https://gkjufmwyxoizokluegmu.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdranVmbXd5eG9pem9rbHVlZ211Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDk0MjgsImV4cCI6MjExMjU4NTQyOH0.sZJ2n1QwdkJiSdJ7aMbBOoUGx866TBjCWG_y5ZXttuM
+      NEXT_PUBLIC_APP_URL: https://crm.nomoy.co
+      NEXT_PUBLIC_CARD_DOMAIN: nomoy.co
+      NEXT_PUBLIC_CARD_SUBDOMAINS: "true"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: a8de27ce773d78dd02a5e34a7ad3b51e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx opennextjs-cloudflare build
+      - run: npx wrangler deploy
