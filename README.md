@@ -65,4 +65,4 @@ Name back sides `x-back.jpg` next to `x-front.jpg` to pair them. Imported cards 
 npx supabase start          # local Postgres/Auth/Storage (Docker)
 npm run dev
 ```
-`NOMOY_FAKE_AI=1` in `.env.local` returns a fixed card instead of calling the AI (local tests only; ignored on Vercel).
+`NOMOY_FAKE_AI=1` in `.env.local` returns a fixed card instead of calling the AI (local tests only, never set it in production).
