@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Loader2 } from "lucide-react";
 
@@ -10,12 +10,19 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const sb = supabaseBrowser();
+  useEffect(() => {
+    const e = new URLSearchParams(location.search).get("error");
+    if (e) setErr(e);
+  }, []);
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setErr(null);
-    const { error } = await sb.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
+    const { error } = await sb.auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/auth/callback` },
+    });
     setBusy(false);
     if (error) setErr(error.message);
     else setStep("code");
@@ -68,7 +75,7 @@ export default function LoginPage() {
         ) : (
           <form onSubmit={verify} className="space-y-3">
             <p className="text-[15px] text-white/60">
-              We emailed a code to <span className="text-white">{email}</span>.
+              Check <span className="text-white">{email}</span>. Tap the sign-in link in the email, or type the code if the email has one.
             </p>
             <input
               required
