@@ -6,9 +6,13 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "account_id": "a8de27ce773d78dd02a5e34a7ad3b51e",
+  // Each hostname is its own Custom Domain, so existing records (app, www, api…) are never affected.
+  // Add a line here for every new teammate's card (name.nomoy.co); otherwise cards work at crm.nomoy.co/c/name.
   "routes": [
     { "pattern": "crm.nomoy.co", "custom_domain": true },
-    { "pattern": "*.nomoy.co/*", "zone_name": "nomoy.co" }
+    { "pattern": "shourya.nomoy.co", "custom_domain": true },
+    { "pattern": "mehul.nomoy.co", "custom_domain": true },
+    { "pattern": "aaditya.nomoy.co", "custom_domain": true }
   ],
   // Gmail check every 15 minutes (calls /api/cron/gmail inside the worker)
   "triggers": { "crons": ["*/15 * * * *"] },
