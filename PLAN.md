@@ -1,6 +1,14 @@
 # Nomoy CRM — Build Plan
 
-> Status: **Plan only, nothing is built yet.** Review it, answer the open questions at the bottom, and building starts after that.
+> Status: **Plan only, nothing is built yet.**
+
+## 0. Decisions so far
+- **Users:** a team of 4 (you and 3 colleagues). Contacts are shared across the workspace, and every contact has an owner. Notes and tasks show who wrote them.
+- **Email:** on Google (Gmail / Google Workspace). We use the Gmail API with an **Internal** OAuth app, so Google's security review isn't needed. Each person connects their own mailbox.
+- **Platform:** installable web app (PWA) for iOS, Android and desktop. No App Store / Play Store for now.
+- **Digital cards:** each person gets their own address on the company domain, e.g. `shourya.<domain>` with name, *COO & Co-founder*, company, call / WhatsApp / email / save-contact buttons and a QR code. One wildcard subdomain covers the whole team.
+- **Design direction:** Apple's Human Interface Guidelines and the official Apple Design Resources (iOS UI kits, SF Symbols-style icons, system spacing and typography) for how screens behave, plus Anduril's website (anduril.com) for the brand feel: dark, precise, lots of space, bold type, restrained colour. See section 7a.
+
 
 ## 1. The idea in one line
 
@@ -79,7 +87,7 @@ The free plan is **500 MB of database, 1 GB of file storage and 5 GB of bandwidt
 - "Reconnect" nudges ("You haven't spoken to 12 people from Expo X in 60 days")
 - Map view of contacts
 - WhatsApp quick message templates
-- Team sharing (more users, shared contacts) if PSS Tec staff want it
+- Team roles and permissions beyond the core 4 users
 - Calendar sync (meetings become interactions)
 - LinkedIn enrichment
 
@@ -136,11 +144,16 @@ Desktop uses the same app with a sidebar and wider tables, which is better for b
 
 ---
 
+## 7a. Visual design
+- **Apple-style interaction:** large titles that collapse on scroll, grouped inset lists, bottom sheets for quick actions, swipe actions on rows, haptic-style feedback, 44pt minimum tap targets, and system font stack (SF Pro on Apple devices, Inter elsewhere).
+- **Anduril-style look:** near-black and off-white surfaces, one accent colour, big confident headings, generous whitespace, thin dividers, subtle motion. Light and dark mode.
+- Built with Tailwind and shadcn/ui, restyled to these rules as a small in-house design system so every screen matches.
+
 ## 8. Build phases and rough timeline
 
 | Phase | What | Est. effort* |
 |---|---|---|
-| 0 | Repo, Supabase project, auth (email magic link + Google), design system, PWA shell, deploy to Vercel | 1–2 days |
+| 0 | Repo, Supabase project, auth (Google sign-in for the team), workspace with 4 members, design system, PWA shell, deploy to Vercel | 1–2 days |
 | 1 | Contacts, companies, notes, tasks, last contacted, search, Today screen | 3–4 days |
 | 2 | **Card scanning** (camera, AI extraction, review screen, batch/event mode, offline queue, dedupe, geocode) | 3–4 days |
 | 3 | Email integration (one provider first) + AI summaries and suggested follow-ups | 4–5 days |
@@ -163,11 +176,7 @@ Desktop uses the same app with a sidebar and wider tables, which is better for b
 ---
 
 ## 10. Open questions for you
-
-1. **Which email provider** is your work email on: Google Workspace, Microsoft 365, or something else (cPanel, Zoho)? This decides section 6.
-2. **Just you, or a team?** Is this personal only, or should colleagues share contacts later? It affects the data model now.
-3. **Name check:** Is it **"Nomoy CRM"**, and should the repo be `nomoy-crm`?
-4. **GitHub:** should the new repo go under your personal account or an organisation, and should it be **private**?
-5. **Digital card domain:** do you want to use your own domain (for example `card.psstec.com`) or a Nomoy subdomain?
-6. Do you already have a Supabase account, or should the setup steps assume a fresh one?
-7. Is a PWA (installed from the browser) OK to start with, or do you need it in the App Store / Play Store from day one?
+1. **Spelling:** is the name **Nomoy** or **Namoy**, and is the card domain `namoy.co` or `nomoy.co`? Do you already own it?
+2. Should the digital cards be on the CRM's domain (e.g. `shourya.namoy.co`) or on your company's domain?
+3. Should the GitHub repo go under your personal account or an organisation (private)?
+4. Do you already have a Supabase account?
