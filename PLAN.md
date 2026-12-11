@@ -3,10 +3,12 @@
 > Status: **Plan only, nothing is built yet.**
 
 ## 0. Decisions so far
-- **Users:** a team of 4 (you and 3 colleagues). Contacts are shared across the workspace, and every contact has an owner. Notes and tasks show who wrote them.
+- **Name / domain:** **Nomoy CRM**, on the company domain **nomoy.co**. The app lives at `app.nomoy.co` and digital cards at `<name>.nomoy.co`.
+- **Users and roles:** starts with 3 people (Shourya + 2 teammates). Shourya is **Admin**: can invite or remove members by email, change roles, and manage settings and the company card branding. Other people are **Members**: full use of contacts, notes, tasks and their own card. Contacts are shared across the team, every contact has an owner, and notes and tasks show who wrote them. More people are added from Settings → Team → Invite.
+- **Supabase:** use the existing account and create a new project in it.
 - **Email:** on Google (Gmail / Google Workspace). We use the Gmail API with an **Internal** OAuth app, so Google's security review isn't needed. Each person connects their own mailbox.
 - **Platform:** installable web app (PWA) for iOS, Android and desktop. No App Store / Play Store for now.
-- **Digital cards:** each person gets their own address on the company domain, e.g. `shourya.<domain>` with name, *COO & Co-founder*, company, call / WhatsApp / email / save-contact buttons and a QR code. One wildcard subdomain covers the whole team.
+- **Digital cards:** each person gets their own address, e.g. `shourya.nomoy.co` with name, *COO & Co-founder*, company, call / WhatsApp / email / save-contact buttons and a QR code. One wildcard subdomain covers the whole team.
 - **Design direction:** Apple's Human Interface Guidelines and the official Apple Design Resources (iOS UI kits, SF Symbols-style icons, system spacing and typography) for how screens behave, plus Anduril's website (anduril.com) for the brand feel: dark, precise, lots of space, bold type, restrained colour. See section 7a.
 
 
@@ -78,7 +80,9 @@ The free plan is **500 MB of database, 1 GB of file storage and 5 GB of bandwidt
 
 ### Phase 4 — Your digital business card
 13. A **public card page** at `nomoy.app/c/shourya` (or your own domain) showing your photo, logo, title, contact buttons, links and **Save Contact (vCard)**.
-14. A **QR code** to show on your phone or print. Also **Apple Wallet / Google Wallet pass** with the QR, and an **NFC tag** write (Android; iPhone through the NFC sticker or card itself).
+14. **NFC:** each person gets a programmable NFC card or sticker (NTAG215/216, about $1–5 each, or a metal NFC business card). The tag holds the link `shourya.nomoy.co`, so tapping it on any modern iPhone (XS or newer) or Android phone opens the card page with no app needed. Writing the tag: from the Nomoy app on **Android** (Chrome Web NFC) with a one-tap "Write my card to NFC" button, or on **iPhone** once with the free *NFC Tools* app. Each tag link carries a code so the card page can count NFC taps separately from QR scans.
+    Limitation: tapping two phones together to swap cards isn't possible from a web app (Apple blocks it). Use the NFC card or tag, or the QR code.
+    Also a **QR code** to show on your phone or print. Also **Apple Wallet / Google Wallet pass** with the QR, and an **NFC tag** write (Android; iPhone through the NFC sticker or card itself).
 15. **Two-way exchange:** when someone opens your card, they can leave their details, which then appear in your CRM as a new contact tagged with the event.
 16. Several cards (for example, one per company) and analytics on views and saves.
 
@@ -97,6 +101,8 @@ The free plan is **500 MB of database, 1 GB of file storage and 5 GB of bandwidt
 
 ```
 users            (Supabase auth)
+workspace_members user_id, role (admin/member), invited_by, joined_at
+invites          email, role, token, expires_at
 companies        id, name, website, industry, address, logo_url
 contacts         id, owner_id, company_id, first/last name, title, emails[], phones[],
                  website, linkedin, address, lat, lng, tags[], source (scan/email/manual/card-exchange),
@@ -175,8 +181,5 @@ Desktop uses the same app with a sidebar and wider tables, which is better for b
 
 ---
 
-## 10. Open questions for you
-1. **Spelling:** is the name **Nomoy** or **Namoy**, and is the card domain `namoy.co` or `nomoy.co`? Do you already own it?
-2. Should the digital cards be on the CRM's domain (e.g. `shourya.namoy.co`) or on your company's domain?
-3. Should the GitHub repo go under your personal account or an organisation (private)?
-4. Do you already have a Supabase account?
+## 10. Open questions
+1. Should the GitHub repository go under your personal account or a company organisation (private)?
